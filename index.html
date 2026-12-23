@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Retail sales | Three European markets</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f5f5;color:#132f42;margin:0;font:15px/1.45 Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1180px;margin:auto;padding:26px 32px}header,nav,.metrics,footer,.filters{display:flex;justify-content:space-between;align-items:center;gap:10px}
+header{font:bold 12px Arial;letter-spacing:2px;border-bottom:1px solid #b5c4cc;padding:0 0 17px}
+h1{font:40px Georgia;margin:20px 0;letter-spacing:-1px}
+button{border:1px solid #becdd4;background:white;color:#173f50;font:14px Arial;cursor:pointer;border-radius:5px;padding:10px 13px}
+button[aria-pressed=true],button:hover{background:#173f50;color:white}
+.metrics{background:#13344a;color:white;border-radius:10px;padding:20px 30px;gap:20px}
+.metrics div{flex:1}.metrics div+div{padding-left:26px;border-left:1px solid #ffffff38}
+.metrics span{font-size:14px;color:#c2e1eb}.metrics b{display:block;font-size:29px;font-weight:500;margin-top:2px}
+.grid{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;margin:16px 0}
+section,aside{background:white;border-radius:9px;border:1px solid #d9e2e5;padding:20px 23px}
+aside{background:#e1efe9;border-color:#d1e4dc}aside b{display:block;font:42px Georgia;color:#096255;margin:13px 0 3px}
+p{margin:6px 0}h2{font-size:18px;margin:0 0 4px}small,footer{color:#526b77;font-size:13px}
+.chart{display:flex;height:153px;align-items:end;gap:10px;margin:22px 0 31px;background:repeating-linear-gradient(0deg,#dce5e9,#dce5e9 1px,transparent 1px,transparent 33.33%)}
+.bar{position:relative;flex:1;background:#24857b;border-radius:4px 4px 0 0}
+.bar.max{background:#173f50}.bar i,.bar em{position:absolute;font:12px Arial;left:50%;transform:translateX(-50%);white-space:nowrap}.bar em{bottom:-21px}.bar i{top:-19px}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:14px;margin-top:10px}
+th{color:#536d77;font-size:12px;font-weight:500}th,td{padding:8px 0;border-bottom:1px solid #e4ebed}
+th:first-child,td:first-child{text-align:left}td:first-child{max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+tr.focus{background:#e1efe9}
+#market td,#market th{padding:12px 2px}
+@media(max-width:960px){main{padding:14px}nav,footer{display:block}.filters{margin-bottom:15px;justify-content:start;flex-wrap:wrap}.grid{grid-template-columns:1fr}.metrics{display:grid;grid-template-columns:1fr 1fr}.metrics div+div{padding:0;border:none}section,aside{padding:15px;min-width:0}h1{font-size:34px}}
+@media(max-width:550px){header{font-size:10px;letter-spacing:1px}.metrics{padding:12px;gap:12px}.metrics b{font-size:21px}.filters{gap:5px}button{padding:8px;font-size:12px}table,th{font-size:11px}.bar i,.bar em{font-size:9px}.chart{gap:4px}td:first-child{max-width:125px}}
+</style>
+<main>
+<header><span>RETAIL SALES &nbsp; / &nbsp; EUROPE</span><span>JAN – NOV 2011</span></header>
+<nav><h1>Where do sales come from?</h1><div class="filters" id="filters"></div></nav>
+<div class="metrics" id="metrics" aria-live="polite"></div>
+<div class="grid">
+<section><h2>Monthly sales</h2><small id="peak"></small><div class="chart" id="chart"></div></section>
+<aside><h2>Largest customer’s share</h2><b id="share"></b><p id="note"></p><p id="decision"></p></aside>
+<section><h2>Order patterns by country</h2><small>All markets for comparison. A repeat buyer placed at least two orders.</small>
+<table id="market"><thead><tr><th>Country</th><th>Orders</th><th>Buyers</th><th>Repeat</th><th>Sales</th><th>Top buyer</th></tr></thead><tbody id="countries"></tbody></table></section>
+<section><h2>Top products by sales</h2><table><thead><tr><th>Product</th><th>Units</th><th>Sales</th></tr></thead><tbody id="products"></tbody></table></section>
+</div>
+<footer><span>UCI Online Retail · D. Chen · CC BY 4.0 · Known customers only</span><span>GBP · Merchandise sales before credits · Offline preview</span></footer>
+</main>
+<script>
+const data={"All markets": {"sales": 61749587, "orders": 826, "buyers": 183, "repeat": 123, "largest": 25883312, "months": [5809712, 3934492, 4875873, 1778066, 6863596, 5356816, 2392551, 7059554, 6529152, 9280990, 7868785], "top": [["Rabbit Night Light", 7499, 1449824], ["Regency Cakestand 3 Tier", 1138, 1282470], ["Round Snack Boxes Set Of4 Woodland", 4479, 1200345], ["Spaceboy Lunch Box", 5952, 1020480], ["Dolly Girl Lunch Box", 4846, 818250]]}, "Netherlands": {"sales": 26340684, "orders": 87, "buyers": 8, "repeat": 5, "largest": 25883312, "months": [2659616, 2283191, 2220649, 288656, 2894288, 2675309, 1102, 4032781, 2683226, 4037865, 2564001], "top": [["Spaceboy Lunch Box", 4400, 727440], ["Round Snack Boxes Set Of4 Woodland", 2844, 725700], ["Rabbit Night Light", 3361, 699088], ["Dolly Girl Lunch Box", 4132, 682860], ["Round Snack Boxes Set Of 4 Fruits", 1584, 403920]]}, "Germany": {"sales": 18526658, "orders": 397, "buyers": 92, "repeat": 62, "largest": 1321974, "months": [1532684, 882505, 1286269, 1099479, 2351820, 1212210, 1474330, 1763677, 1656122, 2842292, 2425270], "top": [["Regency Cakestand 3 Tier", 651, 730665], ["Round Snack Boxes Set Of4 Woodland", 1077, 313875], ["Round Snack Boxes Set Of 4 Fruits", 606, 178770], ["Spaceboy Lunch Box", 764, 143220], ["Plasters In Tin Woodland Animals", 737, 121605]]}, "France": {"sales": 16882245, "orders": 342, "buyers": 83, "repeat": 56, "largest": 1782401, "months": [1617412, 768796, 1368955, 389931, 1617488, 1469297, 917119, 1263096, 2189804, 2400833, 2879514], "top": [["Rabbit Night Light", 3718, 672424], ["Regency Cakestand 3 Tier", 230, 270210], ["Red Toadstool Led Night Light", 1051, 173415], ["Plasters In Tin Woodland Animals", 1060, 172980], ["Plasters In Tin Circus Parade", 1048, 171000]]}};
+const el=id=>document.getElementById(id);
+const gbp=pence=>(pence/100).toLocaleString('en-GB',{style:'currency',currency:'GBP'});
+const number=n=>n.toLocaleString('en-GB');
+const pct=x=>(100*x).toFixed(2)+'%';
+const safe=text=>text.replaceAll('&','&amp;').replaceAll('<','&lt;');
+const choices=Object.keys(data);
+const months='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov'.split(' ');
+function show(country){
+ const d=data[country];
+ for(const b of el('filters').children)b.setAttribute('aria-pressed',b.textContent===country);
+ el('metrics').innerHTML=[['Gross sales',gbp(d.sales)],['Orders',number(d.orders)],['Average order',gbp(d.sales/d.orders)],['Customers',d.buyers]].map(([key,value])=>'<div><span>'+key+'</span><b>'+value+'</b></div>').join('');
+ const peak=Math.max(...d.months);
+ el('peak').textContent='Peak in '+months[d.months.indexOf(peak)]+' at '+gbp(peak);
+ el('chart').innerHTML=d.months.map((v,i)=>'<div class="bar '+(v===peak?'max':'')+'" style="height:'+v/peak*100+'%" title="'+months[i]+': '+gbp(v)+'"><i>'+Math.round(v/100000)+'k</i><em>'+months[i]+'</em></div>').join('');
+ el('share').textContent=pct(d.largest/d.sales);
+ el('note').textContent='One customer generated '+gbp(d.largest)+' of '+gbp(d.sales)+' in this selection.';
+ el('decision').textContent=d.largest/d.sales>0.5?'Check whether this customer plans to reorder before increasing stock for the whole market.':country==='All markets'?'Select the Netherlands. It leads sales, but the customer base is much smaller than in Germany or France.':'Compare repeat purchases across buyers before setting a reorder target.';
+ el('countries').innerHTML=choices.slice(1).map(c=>{const row=data[c];return '<tr class="'+(country===c?'focus':'')+'"><td>'+c+'</td><td>'+row.orders+'</td><td>'+row.buyers+'</td><td>'+row.repeat+'</td><td>'+gbp(row.sales)+'</td><td>'+pct(row.largest/row.sales)+'</td></tr>'}).join('');
+ el('products').innerHTML=d.top.map(([p,q,v])=>'<tr><td title="'+safe(p).replaceAll('"','&quot;')+'">'+safe(p)+'</td><td>'+number(q)+'</td><td>'+gbp(v)+'</td></tr>').join('');
+}
+for(const c of choices){const b=document.createElement('button');b.textContent=c;b.onclick=()=>show(c);el('filters').append(b)}
+show(choices[0]);
+</script></html>

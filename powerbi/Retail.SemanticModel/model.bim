@@ -1,0 +1,272 @@
+{
+  "name": "Retail",
+  "compatibilityLevel": 1567,
+  "model": {
+    "culture": "en-GB",
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "sourceQueryCulture": "en-GB",
+    "tables": [
+      {
+        "name": "DimDate",
+        "columns": [
+          {
+            "name": "OrderDate",
+            "sourceColumn": "OrderDate",
+            "dataType": "dateTime",
+            "summarizeBy": "none",
+            "isHidden": false,
+            "formatString": "yyyy-mm-dd"
+          },
+          {
+            "name": "YearMonth",
+            "sourceColumn": "YearMonth",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "isHidden": false
+          }
+        ],
+        "partitions": [
+          {
+            "name": "DimDate",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Database = Sql.Database(ServerName, \"RetailBI\"),",
+                "    Source = Database{[Schema=\"dbo\", Item=\"DimDate\"]}[Data],",
+                "    Selected = Table.SelectColumns(Source, {\"OrderDate\", \"YearMonth\"}),",
+                "    Typed = Table.TransformColumnTypes(Selected, {{\"OrderDate\", type date}})",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "DimCustomer",
+        "columns": [
+          {
+            "name": "CustomerKey",
+            "sourceColumn": "CustomerKey",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Country",
+            "sourceColumn": "Country",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "isHidden": false
+          }
+        ],
+        "partitions": [
+          {
+            "name": "DimCustomer",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Database = Sql.Database(ServerName, \"RetailBI\"),",
+                "    Source = Database{[Schema=\"dbo\", Item=\"DimCustomer\"]}[Data],",
+                "    Selected = Table.SelectColumns(Source, {\"CustomerKey\", \"Country\"})",
+                "in",
+                "    Selected"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "DimProduct",
+        "columns": [
+          {
+            "name": "ProductKey",
+            "sourceColumn": "ProductKey",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "StockCode",
+            "sourceColumn": "StockCode",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "ProductName",
+            "sourceColumn": "ProductName",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "isHidden": false
+          }
+        ],
+        "partitions": [
+          {
+            "name": "DimProduct",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Database = Sql.Database(ServerName, \"RetailBI\"),",
+                "    Source = Database{[Schema=\"dbo\", Item=\"DimProduct\"]}[Data],",
+                "    Selected = Table.SelectColumns(Source, {\"ProductKey\", \"StockCode\", \"ProductName\"}),",
+                "    Cleaned = Table.TransformColumns(Selected, {{\"ProductName\", Text.Trim, type text}})",
+                "in",
+                "    Cleaned"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "FactSales",
+        "columns": [
+          {
+            "name": "LineID",
+            "sourceColumn": "LineID",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "InvoiceNo",
+            "sourceColumn": "InvoiceNo",
+            "dataType": "string",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "OrderDate",
+            "sourceColumn": "OrderDate",
+            "dataType": "dateTime",
+            "summarizeBy": "none",
+            "isHidden": false,
+            "formatString": "yyyy-mm-dd"
+          },
+          {
+            "name": "CustomerKey",
+            "sourceColumn": "CustomerKey",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "ProductKey",
+            "sourceColumn": "ProductKey",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Quantity",
+            "sourceColumn": "Quantity",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "SalesPence",
+            "sourceColumn": "SalesPence",
+            "dataType": "int64",
+            "summarizeBy": "none",
+            "isHidden": true
+          }
+        ],
+        "partitions": [
+          {
+            "name": "FactSales",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Database = Sql.Database(ServerName, \"RetailBI\"),",
+                "    Source = Database{[Schema=\"dbo\", Item=\"FactSales\"]}[Data],",
+                "    Selected = Table.SelectColumns(Source, {\"LineID\", \"InvoiceNo\", \"OrderDate\", \"CustomerKey\", \"ProductKey\", \"Quantity\", \"SalesPence\"}),",
+                "    Typed = Table.TransformColumnTypes(Selected, {{\"OrderDate\", type date}})",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Revenue",
+            "expression": "DIVIDE(SUM(FactSales[SalesPence]), 100)",
+            "formatString": "£#,0.00;-£#,0.00;£0.00"
+          },
+          {
+            "name": "Orders",
+            "expression": "DISTINCTCOUNT(FactSales[InvoiceNo])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Average order value",
+            "expression": "DIVIDE([Revenue], [Orders])",
+            "formatString": "£#,0.00;-£#,0.00;£0.00"
+          },
+          {
+            "name": "Customers",
+            "expression": "DISTINCTCOUNT(FactSales[CustomerKey])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Repeat buyers",
+            "expression": "COUNTROWS(FILTER(VALUES(FactSales[CustomerKey]), [Orders] >= 2)) + 0",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Units",
+            "expression": "SUM(FactSales[Quantity])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Largest buyer share",
+            "expression": "DIVIDE(MAXX(VALUES(FactSales[CustomerKey]), [Revenue]), [Revenue])",
+            "formatString": "0.00%"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "name": "b3bebdfe-5dbd-4916-a154-6017266a257f",
+        "fromTable": "FactSales",
+        "fromColumn": "CustomerKey",
+        "toTable": "DimCustomer",
+        "toColumn": "CustomerKey",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "17b847bc-3488-4992-88cd-3b5ce0e931fe",
+        "fromTable": "FactSales",
+        "fromColumn": "ProductKey",
+        "toTable": "DimProduct",
+        "toColumn": "ProductKey",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "eab061b7-1560-408a-b968-3685551ae650",
+        "fromTable": "FactSales",
+        "fromColumn": "OrderDate",
+        "toTable": "DimDate",
+        "toColumn": "OrderDate",
+        "crossFilteringBehavior": "oneDirection"
+      }
+    ],
+    "expressions": [
+      {
+        "name": "ServerName",
+        "kind": "m",
+        "expression": "\"localhost\" meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=true]"
+      }
+    ]
+  }
+}

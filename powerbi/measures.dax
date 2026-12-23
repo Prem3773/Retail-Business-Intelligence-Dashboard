@@ -1,0 +1,20 @@
+Revenue =
+    DIVIDE(SUM(FactSales[SalesPence]), 100)
+
+Orders =
+    DISTINCTCOUNT(FactSales[InvoiceNo])
+
+Average order value =
+    DIVIDE([Revenue], [Orders])
+
+Customers =
+    DISTINCTCOUNT(FactSales[CustomerKey])
+
+Repeat buyers =
+    COUNTROWS(FILTER(VALUES(FactSales[CustomerKey]), [Orders] >= 2)) + 0
+
+Units =
+    SUM(FactSales[Quantity])
+
+Largest buyer share =
+    DIVIDE(MAXX(VALUES(FactSales[CustomerKey]), [Revenue]), [Revenue])
